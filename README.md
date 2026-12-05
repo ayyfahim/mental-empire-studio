@@ -1,12 +1,58 @@
 # Mental Empire Studio
 
-A creator-grade desktop studio for **faceless-YouTube automation** — scrape your channels (no API),
-download source audio, compose image-over-audio videos with CapCut-style burned captions, design
-thumbnails, and batch-render across multiple channels. Built to look and feel like Descript / CapCut /
-Linear-tier software.
+**An AI-assisted desktop video production studio for independent creators and small content teams.**
 
-> Electron + React + TypeScript. Fully local: no cloud account, no API keys except an optional free
-> Groq Whisper key for transcription.
+Mental Empire Studio brings media organization, transcription, video composition, thumbnail design and batch rendering into one workspace. It is built for repeatable production workflows without the need to switch between multiple editing tools.
+
+[Download a release](https://github.com/ayyfahim/mental-empire-studio/releases) · [Video engine documentation](docs/VIDEO_ENGINE.md) · [Render capabilities](docs/CAPABILITY-MATRIX.md)
+
+> Built with Electron, React, TypeScript, FFmpeg, Remotion and HyperFrames. Media processing and project storage are primarily local; optional AI and stock-media services require internet access and their own credentials.
+
+## Why this exists
+
+Producing videos across multiple channels means repeatedly organizing media, creating captions, editing visuals, designing thumbnails and exporting files. Mental Empire Studio combines those steps with reusable templates, production profiles and a persistent render queue, so creators can spend more time on editorial decisions and less on repetitive work.
+
+## Production workflow
+
+```mermaid
+flowchart LR
+    A[Source media] --> B[Transcription and captions]
+    B --> C[Compose video]
+    C --> D[Preview and review]
+    D --> E[Render queue]
+    D --> F[Thumbnail editor]
+    E --> G[Export MP4]
+    F --> H[Export PNG]
+```
+
+Use original or appropriately licensed media, or content you have permission to process. Review AI-generated material, captions and final outputs before publishing.
+
+## Features
+
+| Area | Capabilities |
+| --- | --- |
+| Channel workspace | Channel statistics, publishing progress, source-to-output mapping, goals and reminders |
+| Media library | Organize audio and images; import authorized source media with resumable downloads and history |
+| AI transcription | Optional Groq Whisper transcription and editable word-level captions |
+| Video composition | Image sequences, Ken Burns motion, crossfades, template-driven hooks, animated captions and transitions |
+| B-roll | Local media library plus optional Pexels, Pixabay and Coverr providers, with license metadata |
+| Rendering | Classic FFmpeg, Remotion and HyperFrames pipelines; supported hardware encoding with CPU fallback in the classic pipeline |
+| Thumbnail studio | Konva-based editor, reusable designs, highlighted text, shapes and batch PNG generation |
+| Production automation | Reusable profiles, scheduled source monitoring, desktop notifications, persistent jobs, retries and cancellation |
+
+For engine-specific capabilities and limitations, see the [video engine guide](docs/VIDEO_ENGINE.md) and [render capability matrix](docs/CAPABILITY-MATRIX.md).
+
+## AI integration roadmap
+
+The current studio supports AI-assisted transcription and an external-AI prompt workflow for identifying important words in a transcript.
+
+Potential **xAI / Grok** integrations:
+
+- **Grok language models:** generate scene plans, B-roll search ideas, caption emphasis suggestions and thumbnail concepts from creator-provided scripts.
+- **Grok Imagine:** generate original visual assets and short video clips for use in the composition timeline, where supported by the available API.
+- **Review and control:** preview AI outputs before use, keep provider credentials outside source code, and track usage and costs.
+
+These Grok integrations are proposed next steps, not a claim of existing xAI support. Groq Whisper (the current transcription provider) is a separate service from xAI's Grok.
 
 ## Install on Windows
 
@@ -14,34 +60,11 @@ Linear-tier software.
 [Releases page](https://github.com/ayyfahim/mental-empire-studio/releases) and run it. yt-dlp + ffmpeg are
 bundled. (Unsigned for now, so Windows SmartScreen shows *More info → Run anyway* the first time.)
 
-**Option B — from source** (PowerShell, in the folder you want it in):
+**Option B — from source:** review [the Windows setup script](scripts/install-windows.ps1) before running it. Clone the repository, switch to its default branch if needed, then run the script from PowerShell using its documented instructions.
 
-```powershell
-irm https://raw.githubusercontent.com/ayyfahim/mental-empire-studio/build/mental-empire-studio/scripts/install-windows.ps1 | iex
-```
-
-That installs Node/Git/ffmpeg via winget if missing, clones the app, installs deps + sidecars, and adds a
+The script installs Node/Git/ffmpeg via winget if missing, clones the app, installs deps + sidecars, and adds a
 desktop shortcut. Then open **Settings → Transcription** and paste a free [Groq](https://console.groq.com)
 key to enable captions.
-
-## What it does
-
-- **My Channels** — paste a channel URL → scraped stats (views/subs/uploads) via `yt-dlp`, **no API**.
-  Link a source channel and the **↔ chip** maps which downloaded videos you've already published.
-  Weekly/monthly goals + reminder dates fire desktop notifications when you're behind pace.
-- **Download** — paste a source channel → Popular/Latest/Oldest + amount → mp3s with resume + history.
-- **Compose** — drop image(s) over the mp3 (single = full length, multiple = auto even-split with
-  Ken Burns + crossfade; random-pool mode shuffles per render). Auto-transcribe (Groq Whisper) →
-  editable word-level captions.
-- **Thumbnails** — a real Konva editor: multi-line text with per-line size + highlighted-word box,
-  shapes, a supplied PNG subject, one-click auto-arrange, per-profile templates, and batch-generate
-  (paste N titles → PNG grid).
-- **Render Queue** — ffmpeg assembles image + audio + burned ASS karaoke captions into mp4s, named by a
-  template, at your quality, N in parallel.
-- **Profiles** — bundle the whole pipeline. **Run → quick-edit → push to render**, or **auto-watch**
-  runs it hands-free from the system tray when a source posts.
-- **Settings** — accents/theme, output naming, render concurrency/quality, auto-scrape (delay, retries,
-  proxy, cookies), background (tray, start-on-sign-in, notifications, webhook), Groq key.
 
 ## Architecture
 
@@ -64,15 +87,15 @@ thumbnail studio) are all implemented. Build history is in `PLAN.md` (milestones
 
 ```bash
 npm install
-npm run fetch:bin      # vendor yt-dlp (+ ffmpeg from PATH) into resources/bin
+npm run fetch:bin      # provision media-processing binaries
 npm run dev            # launch the app
 ```
 
-Requires **ffmpeg built with libass** on PATH (or in `resources/bin`) for rendering, and a free
-**Groq API key** (Settings → Transcription) for captions.
+Use Node.js 22 or newer for HyperFrames. Rendering requires **FFmpeg built with libass** (on PATH or in `resources/bin`). Automatic transcription requires a **Groq API key** (Settings → Transcription). See the [video engine guide](docs/VIDEO_ENGINE.md#setup-and-verification) for template-engine setup.
 
 ```bash
-npm run typecheck      # tsc, both projects
+npm run typecheck      # TypeScript checks
+npm test               # Vitest test suite
 npm run build          # electron-vite production build
 ```
 
@@ -120,4 +143,4 @@ Get-ChildItem -Recurse "$env:APPDATA\Mental Empire Studio\video-engine\projects"
 
 ## License
 
-UNLICENSED — © Mental Empire. Bundled fonts are OFL/Apache; `yt-dlp`/`ffmpeg` are fetched at build time.
+UNLICENSED — © Mental Empire. This repository is publicly viewable, but the application source is not offered under an open-source license. Third-party components retain their respective licenses; bundled fonts are OFL/Apache, and `yt-dlp`/`ffmpeg` are fetched at build time.
